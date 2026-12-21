@@ -1,0 +1,27 @@
+# Data processing
+numpy
+pandas
+scipy
+
+# Data visualization
+matplotlib
+seaborn
+
+# Machine Learning
+scikit-learn
+catboost
+joblib
+
+# Deep Learning
+torch
+
+# Model interpretability
+shap
+
+# Notebook environment
+jupyter
+ipykernel
+ipython
+
+# Interactive demonstration
+streamlit
