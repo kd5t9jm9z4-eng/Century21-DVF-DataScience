@@ -26,7 +26,7 @@ des modèles d'aide à l'estimation des biens résidentiels.
 - Evaluer une approche Deep Learning.
 - Mesurer la capacité de généralisation temporelle.
 - Interpréter les prédictions et analyser les erreurs.
-- Préparer une application interactive avec Streamlit.
+- Développer une application interactive avec Streamlit.
 
 ## 3. Sources des données
 
@@ -113,52 +113,90 @@ de l'immobilier.
 
 ## 7. Organisation du dépôt
 
-    Century21-DVF-DataScience/
-    |
-    |-- notebooks/
-    |   |-- 2022-2025/
-    |   |   |-- DVF_2022_2025_Etape_1_complet_V1.ipynb
-    |   |   |-- DVF_2022_2025_Etape_2_complet_V1.ipynb
-    |   |   |-- DVF_2022_2025_Etape_3.ipynb
-    |   |
-    |   |-- 2025/
-    |       |-- Century21_Reproductibilite_2025.ipynb
-    |
-    |-- models/
-    |-- references/
-    |-- reports/
-    |-- src/
-    |-- requirements.txt
-    |-- README.md
-    |-- LICENSE
-    |-- .gitignore
-
-Les répertoires models, reports et src sont destinés
-aux modèles entraînés, au rapport et à l'application.
+```text
+Century21-DVF-DataScience/
+|
+|-- notebooks/
+|   |-- 2022-2025/
+|   |   |-- DVF_2022_2025_Etape_1_complet_V1.ipynb
+|   |   |-- DVF_2022_2025_Etape_2_complet_V1.ipynb
+|   |   |-- DVF_2022_2025_Etape_3.ipynb
+|   |-- 2025/
+|       |-- Century21_Reproductibilite_2025.ipynb
+|
+|-- models/
+|   |-- modele_final.joblib
+|   |-- reference_metier.joblib
+|
+|-- src/
+|   |-- app.py
+|   |-- model_utils.py
+|   |-- prediction.py
+|
+|-- tests/
+|   |-- test_prediction.py
+|
+|-- .streamlit/
+|   |-- config.toml
+|
+|-- references/
+|-- reports/
+|-- requirements.txt
+|-- requirements-demo.txt
+|-- requirements-demo-lock.txt
+|-- README.md
+|-- LICENSE
+|-- .gitignore
+```
 
 ## 8. Installation
 
-Cloner le dépôt :
+### Cloner le dépôt
 
-    git clone https://github.com/kd5t9jm9z4-eng/Century21-DVF-DataScience.git
+```bash
+git clone https://github.com/kd5t9jm9z4-eng/Century21-DVF-DataScience.git
+cd Century21-DVF-DataScience
+```
 
-    cd Century21-DVF-DataScience
+### Environnement dédié à la démonstration
 
-Créer un environnement Python :
+L'application a été validée sous macOS avec Python 3.13.18.
 
-    python3 -m venv .venv
+```bash
+conda create -n century21 python=3.13 -y
+conda activate century21
+python -m pip install -r requirements-demo.txt
+python -m pip check
+```
 
-Sous macOS ou Linux :
+Versions principales validées :
 
-    source .venv/bin/activate
+| Bibliothèque | Version |
+|---|---|
+| NumPy | 2.3.5 |
+| Pandas | 3.1.2 |
+| SciPy | 1.16.3 |
+| Scikit-learn | 1.9.1 |
+| Joblib | 1.5.2 |
+| Streamlit | 1.69.0 |
+| Altair | 5.5.0 |
 
-Installer les dépendances :
+Le fichier requirements-demo-lock.txt contient les versions
+installées dans l'environnement de démonstration testé.
 
-    python -m pip install -r requirements.txt
+Ces versions correspondent à l'environnement de démonstration
+validé, et non nécessairement à l'ensemble des environnements
+historiques d'entraînement.
 
-Lancer Jupyter :
+### Environnement scientifique
 
-    jupyter notebook
+Pour les notebooks, utiliser un environnement distinct
+et installer les bibliothèques de requirements.txt.
+
+```bash
+python -m pip install -r requirements.txt
+PYTHONPATH="$PWD/src" jupyter notebook
+```
 
 ## 9. Reproductibilité
 
@@ -168,7 +206,8 @@ dans l'ordre des étapes 1, 2 et 3.
 Les données DVF doivent être téléchargées et préparées
 selon les noms et chemins attendus par les notebooks.
 
-Le module model_utils.py est nécessaire à l'étape 3.
+Le module src/model_utils.py contient les transformations
+et la référence métier nécessaires à la modélisation.
 
 Le notebook complémentaire 2025 utilise des chemins
 locaux dans le répertoire Downloads.
@@ -177,20 +216,78 @@ Ces chemins doivent être adaptés à l'environnement
 de l'utilisateur. La comparaison finale avec les résultats
 historiques nécessite également les artefacts originaux.
 
-Les versions exactes des dépendances restent à documenter.
+Les fichiers DVF bruts ne sont pas inclus dans le dépôt.
+
+### Validation technique automatisée
+
+Depuis la racine du dépôt :
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Le 22 décembre 2026, les 12 tests automatisés ont réussi
+dans l'environnement de démonstration sous macOS.
+
+Les contrôles portent sur :
+
+- La reproductibilité de trois estimations immobilières.
+- La validation des surfaces et des dates.
+- La gestion des valeurs manquantes ou invalides.
+- La cohérence des codes géographiques.
+- Les mécanismes de référence locale et de repli.
+
+Ces tests valident le fonctionnement technique du moteur
+et ne constituent pas une nouvelle évaluation statistique.
 
 ## 10. Application Streamlit
 
-Une application interactive est prévue pour présenter :
+L'application interactive exploite le réseau neuronal
+préentraîné de l'étude pluriannuelle 2022-2025.
 
-- Les caractéristiques du bien immobilier.
-- Une estimation du prix de vente.
-- La référence métier locale.
-- Une comparaison des deux estimations.
-- Les limites et précautions d'interprétation.
+Les fichiers modele_final.joblib et reference_metier.joblib
+permettent de réaliser des estimations sans réentraînement.
+Le prétraitement du réseau neuronal est intégré au pipeline
+sérialisé.
 
-Le déploiement nécessite les modèles entraînés,
-leurs composants de prétraitement et le code applicatif.
+### Lancement
+
+Depuis la racine du dépôt :
+
+```bash
+python -m streamlit run src/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Ouvrir ensuite http://localhost:8501 dans un navigateur.
+
+### Fonctionnalités
+
+- Sélection du type de bien et de sa localisation.
+- Saisie de la surface, du nombre de pièces et du terrain.
+- Sélection d'une date de simulation entre 2022 et 2025.
+- Estimation du prix de vente par le réseau neuronal.
+- Estimation issue de la référence métier locale.
+- Comparaison graphique des deux estimations.
+- Affichage des prix au mètre carré et des écarts.
+- Présentation des performances scientifiques et des limites.
+
+### Exemples de démonstration
+
+Simulations fictives au 15 juin 2025 :
+
+| Bien | Deep Learning | Référence métier |
+|---|---:|---:|
+| Appartement, Puteaux, 75 m², 3 pièces | 446 157 EUR | 525 000 EUR |
+| Appartement, Neuilly-sur-Seine, 100 m², 4 pièces | 777 661 EUR | 1 133 848 EUR |
+| Maison, Versailles, 120 m², 5 pièces, terrain 400 m² | 908 371 EUR | 1 154 400 EUR |
+
+Ces résultats ont été vérifiés par les tests automatisés.
+Les écarts entre estimations ne sont pas des erreurs
+mesurées par rapport à des prix de vente réels.
+
+L'application constitue un prototype pédagogique
+d'aide à la décision, et non une expertise immobilière
+ou un service officiel Century 21.
 
 ## 11. Limites et perspectives
 
